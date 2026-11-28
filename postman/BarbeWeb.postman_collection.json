@@ -1,9 +1,10 @@
 {
   "info": {
-    "_postman_id": "d30156f0-6f3d-4076-b2ab-0e050cc94b84",
+    "_postman_id": "c7d00ea4-08ed-48ce-aecd-f0328241abbf",
     "name": "BarbeWeb",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "57307386"
+    "_exporter_id": "60467977",
+    "_collection_link": "https://go.postman.co/collection/60467977-c7d00ea4-08ed-48ce-aecd-f0328241abbf?source=collection_link"
   },
   "item": [
     {
@@ -128,7 +129,195 @@
     },
     {
       "name": "Serviços",
-      "item": []
+      "item": [
+        {
+          "name": "Buscar serviços",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/servicos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "servicos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Registrar serviço",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"nome\": \"Corte masculino\",\r\n  \"descricao\": \"Corte de cabelo tradicional\",\r\n  \"preco\": 35.00,\r\n  \"duracao_minutos\": 30,\r\n  \"ativo\": true\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/servicos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "servicos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cadastrar serviços em lote",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "[\r\n  {\r\n    \"nome\": \"Barba\",\r\n    \"descricao\": \"Modelagem de barba\",\r\n    \"preco\": 25.00,\r\n    \"duracao_minutos\": 20,\r\n    \"ativo\": true\r\n  },\r\n  {\r\n    \"nome\": \"Corte e barba\",\r\n    \"descricao\": \"Combo completo\",\r\n    \"preco\": 55.00,\r\n    \"duracao_minutos\": 50,\r\n    \"ativo\": true\r\n  },\r\n  {\r\n    \"nome\": \"Pigmentação\",\r\n    \"descricao\": \"Pigmentação capilar\",\r\n    \"preco\": 40.00,\r\n    \"duracao_minutos\": 30,\r\n    \"ativo\": false\r\n  }\r\n]",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/servicos/lote",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "servicos",
+                "lote"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar Serviço por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/servicos/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "servicos",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar Serviços Ativos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/servicos/ativos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "servicos",
+                "ativos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Atualizar Serviço",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"preco\": 45.00,\r\n  \"duracao_minutos\": 40\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/servicos/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "servicos",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Alterar Status do Serviço",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"ativo\": true\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/servicos/1/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "servicos",
+                "1",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Excluir Serviço",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/servicos/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "servicos",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
     },
     {
       "name": "Agendamentos",
