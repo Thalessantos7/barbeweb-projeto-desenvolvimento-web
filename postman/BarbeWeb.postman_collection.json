@@ -1,10 +1,10 @@
 {
   "info": {
-    "_postman_id": "c7d00ea4-08ed-48ce-aecd-f0328241abbf",
+    "_postman_id": "77cc142c-8d52-4df2-a17d-a5cf0d680feb",
     "name": "BarbeWeb",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "60467977",
-    "_collection_link": "https://go.postman.co/collection/60467977-c7d00ea4-08ed-48ce-aecd-f0328241abbf?source=collection_link"
+    "_collection_link": "https://go.postman.co/collection/60467977-77cc142c-8d52-4df2-a17d-a5cf0d680feb?source=collection_link"
   },
   "item": [
     {
@@ -198,72 +198,6 @@
               "path": [
                 "api",
                 "servicos"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Cadastrar serviços em lote",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "[\r\n  {\r\n    \"nome\": \"Barba\",\r\n    \"descricao\": \"Modelagem de barba\",\r\n    \"preco\": 25.00,\r\n    \"duracao_minutos\": 20,\r\n    \"ativo\": true\r\n  },\r\n  {\r\n    \"nome\": \"Corte e barba\",\r\n    \"descricao\": \"Combo completo\",\r\n    \"preco\": 55.00,\r\n    \"duracao_minutos\": 50,\r\n    \"ativo\": true\r\n  },\r\n  {\r\n    \"nome\": \"Pigmentação\",\r\n    \"descricao\": \"Pigmentação capilar\",\r\n    \"preco\": 40.00,\r\n    \"duracao_minutos\": 30,\r\n    \"ativo\": false\r\n  }\r\n]",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/servicos/lote",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "servicos",
-                "lote"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Buscar Serviço por ID",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/servicos/1",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "servicos",
-                "1"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Buscar Serviços Ativos",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/servicos/ativos",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "servicos",
-                "ativos"
               ]
             }
           },

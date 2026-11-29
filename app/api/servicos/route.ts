@@ -1,16 +1,14 @@
 
-import { NextResponse } from "next/server";
 import { getPrismaClient } from "@/lib/prisma";
 import { validarServico } from "@/lib/servicos";
 
+// Listar todos os serviços
 export async function GET() {
   try {
     const prisma = getPrismaClient();
 
     const servicos = await prisma.servico.findMany({
-      orderBy: {
-        id_servico: "asc",
-      },
+      orderBy: { id_servico: "asc" },
     });
 
     const resultado = servicos.map((servico) => ({
@@ -18,25 +16,26 @@ export async function GET() {
       id_servico: servico.id_servico.toString(),
     }));
 
-    return NextResponse.json(resultado, { status: 200 });
+    return Response.json(resultado);
   } catch (error) {
-    console.error("Erro ao buscar serviços:", error);
+    console.error(error);
 
-    return NextResponse.json(
+    return Response.json(
       { erro: "Não foi possível buscar os serviços." },
       { status: 500 }
     );
   }
 }
 
+// Cadastrar um serviço
 export async function POST(request: Request) {
   try {
-    const body: unknown = await request.json();
+    const body = await request.json();
     const validacao = validarServico(body);
 
     if (validacao.erro || !validacao.data) {
-      return NextResponse.json(
-        { erro: validacao.erro || "Dados inválidos." },
+      return Response.json(
+        { erro: validacao.erro },
         { status: 400 }
       );
     }
@@ -47,7 +46,7 @@ export async function POST(request: Request) {
       data: validacao.data,
     });
 
-    return NextResponse.json(
+    return Response.json(
       {
         ...servico,
         id_servico: servico.id_servico.toString(),
@@ -55,12 +54,11 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   } catch (error) {
-    console.error("Erro ao cadastrar serviço:", error);
+    console.error(error);
 
-    return NextResponse.json(
+    return Response.json(
       { erro: "Não foi possível cadastrar o serviço." },
       { status: 500 }
     );
   }
 }
-
