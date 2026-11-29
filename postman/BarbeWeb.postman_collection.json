@@ -103,6 +103,34 @@
           "response": []
         },
         {
+          "name": "Atualizar parcialmente profissional",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"especialidade\": \"Cabeleireiro\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/profissionais/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "profissionais",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Excluir profissional",
           "request": {
             "method": "DELETE",
