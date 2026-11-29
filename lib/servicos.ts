@@ -1,13 +1,5 @@
 
 export type ServicoInput = {
-  nome?: string;
-  descricao?: string | null;
-  preco?: number;
-  duracao_minutos?: number;
-  ativo?: boolean;
-};
-
-export type ServicoCreateInput = {
   nome: string;
   descricao?: string | null;
   preco: number;
@@ -15,46 +7,23 @@ export type ServicoCreateInput = {
   ativo?: boolean;
 };
 
-type ResultadoCriacao = {
-  data?: ServicoCreateInput;
+type Resultado<T> = {
+  data?: T;
   erro?: string;
 };
 
-type ResultadoAtualizacao = {
-  data?: ServicoInput;
-  erro?: string;
-};
-
-export function validarServico(body: unknown): ResultadoCriacao;
-
-export function validarServico(
+export function validarServico<P extends boolean = false>(
   body: unknown,
-  parcial: true
-): ResultadoAtualizacao;
+  parcial: P = false as P
+): Resultado<P extends true ? Partial<ServicoInput> : ServicoInput> {
+  type Dados = P extends true ? Partial<ServicoInput> : ServicoInput;
 
-export function validarServico(
-  body: unknown,
-  parcial: false
-): ResultadoCriacao;
-
-export function validarServico(
-  body: unknown,
-  parcial: boolean
-): ResultadoCriacao | ResultadoAtualizacao;
-
-export function validarServico(
-  body: unknown,
-  parcial = false
-): ResultadoCriacao | ResultadoAtualizacao {
-  if (
-    !body ||
-    typeof body !== "object" ||
-    Array.isArray(body)
-  ) {
-    return { erro: "O corpo da requisição deve ser um objeto." };
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return { erro: "Informe um objeto válido." };
   }
 
   const dados = body as Record<string, unknown>;
+  const data: Partial<ServicoInput> = {};
 
   const permitidos = [
     "nome",
@@ -64,10 +33,14 @@ export function validarServico(
     "ativo",
   ];
 
-  if (Object.keys(dados).some((campo) => !permitidos.includes(campo))) {
-    return { erro: "A requisição contém campos inválidos." };
+  // Impedir campos desconhecidos
+  for (const campo of Object.keys(dados)) {
+    if (!permitidos.includes(campo)) {
+      return { erro: "A requisição contém campos inválidos." };
+    }
   }
 
+  // Validar campos obrigatórios no cadastro
   if (!parcial) {
     for (const campo of ["nome", "preco", "duracao_minutos"]) {
       if (!(campo in dados)) {
@@ -76,82 +49,76 @@ export function validarServico(
     }
   }
 
-  const data: ServicoInput = {};
-
+  // Validar nome
   if ("nome" in dados) {
     if (
       typeof dados.nome !== "string" ||
       dados.nome.trim().length === 0 ||
       dados.nome.length > 100
     ) {
-      return { erro: "O nome deve ter entre 1 e 100 caracteres." };
+      return { erro: "Nome inválido." };
     }
 
     data.nome = dados.nome.trim();
   }
 
+  // Validar descrição
   if ("descricao" in dados) {
     if (
       dados.descricao !== null &&
       typeof dados.descricao !== "string"
     ) {
-      return { erro: "A descrição deve ser um texto ou nula." };
+      return { erro: "Descrição inválida." };
     }
 
-    data.descricao = dados.descricao as string | null;
+    data.descricao = dados.descricao;
   }
 
+  // Validar preço
   if ("preco" in dados) {
-    const preco = Number(dados.preco);
+    const preco = dados.preco;
 
     if (
+      typeof preco !== "number" ||
       !Number.isFinite(preco) ||
       preco < 0 ||
       preco > 99999999.99
     ) {
-      return {
-        erro: "O preço deve ser um número entre 0 e 99999999.99.",
-      };
+      return { erro: "Preço inválido." };
     }
 
     data.preco = preco;
   }
 
+  // Validar duração
   if ("duracao_minutos" in dados) {
+    const duracao = dados.duracao_minutos;
+
     if (
-      typeof dados.duracao_minutos !== "number" ||
-      !Number.isInteger(dados.duracao_minutos) ||
-      dados.duracao_minutos <= 0
+      typeof duracao !== "number" ||
+      !Number.isInteger(duracao) ||
+      duracao <= 0 ||
+      duracao > 2147483647
     ) {
-      return {
-        erro: "A duração deve ser um número inteiro positivo.",
-      };
+      return { erro: "Duração inválida." };
     }
 
-    data.duracao_minutos = dados.duracao_minutos;
+    data.duracao_minutos = duracao;
   }
 
+  // Validar status
   if ("ativo" in dados) {
     if (typeof dados.ativo !== "boolean") {
-      return {
-        erro: "O campo ativo deve ser verdadeiro ou falso.",
-      };
+      return { erro: "O campo ativo deve ser booleano." };
     }
 
     data.ativo = dados.ativo;
   }
 
+  // Impedir atualizações vazias
   if (parcial && Object.keys(data).length === 0) {
-    return {
-      erro: "Informe pelo menos um campo para atualizar.",
-    };
+    return { erro: "Informe algum campo para atualizar." };
   }
 
-  if (parcial) {
-    return { data };
-  }
-
-  return {
-    data: data as ServicoCreateInput,
-  };
+  return { data: data as Dados };
 }

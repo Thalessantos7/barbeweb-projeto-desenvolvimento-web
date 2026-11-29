@@ -1,4 +1,5 @@
 
+
 import { getPrismaClient } from "@/lib/prisma";
 import { validarServico } from "@/lib/servicos";
 
@@ -6,6 +7,7 @@ type Contexto = {
   params: Promise<{ id: string }>;
 };
 
+// Validar e converter o ID
 async function obterId(contexto: Contexto) {
   const { id } = await contexto.params;
 
@@ -13,53 +15,10 @@ async function obterId(contexto: Contexto) {
     return null;
   }
 
-  try {
-    return BigInt(id);
-  } catch {
-    return null;
-  }
+  return BigInt(id);
 }
 
-export async function GET(
-  _request: Request,
-  contexto: Contexto
-) {
-  const id = await obterId(contexto);
-
-  if (id === null) {
-    return Response.json(
-      { erro: "ID do serviço inválido." },
-      { status: 400 }
-    );
-  }
-
-  try {
-    const prisma = getPrismaClient();
-
-    const servico = await prisma.servico.findUnique({
-      where: { id_servico: id },
-    });
-
-    if (!servico) {
-      return Response.json(
-        { erro: "Serviço não encontrado." },
-        { status: 404 }
-      );
-    }
-
-    return Response.json({
-      ...servico,
-      id_servico: servico.id_servico.toString(),
-    });
-  } catch (error) {
-    console.error(error);
-    return Response.json(
-      { erro: "Não foi possível buscar o serviço." },
-      { status: 500 }
-    );
-  }
-}
-
+// Atualizar um serviço
 export async function PATCH(
   request: Request,
   contexto: Contexto
@@ -68,7 +27,7 @@ export async function PATCH(
 
   if (id === null) {
     return Response.json(
-      { erro: "ID do serviço inválido." },
+      { erro: "ID inválido." },
       { status: 400 }
     );
   }
@@ -77,7 +36,7 @@ export async function PATCH(
     const body = await request.json();
     const validacao = validarServico(body, true);
 
-    if (validacao.erro) {
+    if (validacao.erro || !validacao.data) {
       return Response.json(
         { erro: validacao.erro },
         { status: 400 }
@@ -88,7 +47,7 @@ export async function PATCH(
 
     const servico = await prisma.servico.update({
       where: { id_servico: id },
-      data: validacao.data!,
+      data: validacao.data,
     });
 
     return Response.json({
@@ -98,12 +57,7 @@ export async function PATCH(
   } catch (error) {
     console.error(error);
 
-    if (
-      error &&
-      typeof error === "object" &&
-      "code" in error &&
-      error.code === "P2025"
-    ) {
+    if (servicoNaoEncontrado(error)) {
       return Response.json(
         { erro: "Serviço não encontrado." },
         { status: 404 }
@@ -117,6 +71,7 @@ export async function PATCH(
   }
 }
 
+// Excluir um serviço
 export async function DELETE(
   _request: Request,
   contexto: Contexto
@@ -125,7 +80,7 @@ export async function DELETE(
 
   if (id === null) {
     return Response.json(
-      { erro: "ID do serviço inválido." },
+      { erro: "ID inválido." },
       { status: 400 }
     );
   }
@@ -143,12 +98,7 @@ export async function DELETE(
   } catch (error) {
     console.error(error);
 
-    if (
-      error &&
-      typeof error === "object" &&
-      "code" in error &&
-      error.code === "P2025"
-    ) {
+    if (servicoNaoEncontrado(error)) {
       return Response.json(
         { erro: "Serviço não encontrado." },
         { status: 404 }
@@ -161,3 +111,14 @@ export async function DELETE(
     );
   }
 }
+
+// Verificar se o serviço existe
+function servicoNaoEncontrado(error: unknown) {
+  return (
+    error !== null &&
+    typeof error === "object" &&
+    "code" in error &&
+    error.code === "P2025"
+  );
+}
+
