@@ -23,39 +23,60 @@ enum StatusAgendamento {
 }
 
 model Usuario {
-  id_usuario   Int         @id @default(autoincrement())
-  nome         String      @db.VarChar(100)
-  email        String      @unique @db.VarChar(255)
-  senha_hash   String      @db.VarChar(255)
-  telefone     String?     @db.VarChar(20)
-  cpf          String      @unique @db.VarChar(14)
-  cep          String?     @db.VarChar(9)
-  tipo_usuario TipoUsuario @default(PROFISSIONAL)
-  criado_em    DateTime    @default(now())
+  id_usuario   Int           @id @default(autoincrement())
+  nome         String        @db.VarChar(100)
+  email        String        @unique @db.VarChar(255)
+  senha_hash   String        @db.VarChar(255)
+  telefone     String?       @db.VarChar(20)
+  cpf          String        @unique @db.VarChar(14)
+  cep          String?       @db.VarChar(9)
+  tipo_usuario TipoUsuario   @default(PROFISSIONAL)
+  criado_em    DateTime      @default(now())
   profissional Profissional?
+  agendamentos Agendamento[]
 
   @@map("usuario")
 }
 
 model Profissional {
-  idProfissional   Int     @id @default(autoincrement()) @map("id_profissional")
-  idUsuario        Int     @unique @map("id_usuario")
-  nomeProfissional String  @map("nome_profissional")
+  idProfissional   Int           @id @default(autoincrement()) @map("id_profissional")
+  idUsuario        Int           @unique @map("id_usuario")
+  nomeProfissional String        @map("nome_profissional")
   especialidade    String
-  ativo            Boolean @default(true)
-  usuario          Usuario @relation(fields: [idUsuario], references: [id_usuario])
+  ativo            Boolean       @default(true)
+  usuario          Usuario       @relation(fields: [idUsuario], references: [id_usuario])
+  agendamentos     Agendamento[]
 
   @@map("profissional")
 }
 
 model Servico {
-  id_servico       BigInt   @id @default(autoincrement())
-  nome             String   @db.VarChar(100)
-  descricao        String?
-  preco            Decimal  @db.Decimal(10, 2)
-  duracao_minutos  Int
-  ativo            Boolean  @default(true)
-  criado_em        DateTime @default(now()) @db.Timestamptz(6)
+  id_servico      BigInt        @id @default(autoincrement())
+  nome            String        @db.VarChar(100)
+  descricao       String?
+  preco           Decimal       @db.Decimal(10, 2)
+  duracao_minutos Int
+  ativo           Boolean       @default(true)
+  criado_em       DateTime      @default(now()) @db.Timestamptz(6)
+  agendamentos    Agendamento[]
 
   @@map("servico")
+}
+
+model Agendamento {
+  id_agendamento  Int               @id @default(autoincrement())
+  id_cliente      Int
+  id_profissional Int
+  id_servico      BigInt
+  inicio          DateTime          @db.Timestamptz(6)
+  fim             DateTime          @db.Timestamptz(6)
+  status          StatusAgendamento @default(PENDENTE)
+  valor_cobrado   Decimal           @db.Decimal(10, 2)
+  criado_em       DateTime          @default(now()) @db.Timestamptz(6)
+
+  cliente      Usuario      @relation(fields: [id_cliente], references: [id_usuario], onDelete: Restrict, onUpdate: Cascade)
+  profissional Profissional @relation(fields: [id_profissional], references: [idProfissional], onDelete: Restrict, onUpdate: Cascade)
+  servico      Servico      @relation(fields: [id_servico], references: [id_servico], onDelete: Restrict, onUpdate: Cascade)
+
+  @@map("agendamento")
 }
