@@ -8,11 +8,11 @@ body:
 
     \  \"nome\": \"Otávio Carmo\",\r
 
-    \  \"email\": \"otavio@email.com\",\r
+    \  \"email\": \"otavio1@email.com\",\r
 
     \  \"senha_hash\": \"123456\",\r
 
-    \  \"cpf\": \"12345678900\"\r
+    \  \"cpf\": \"12345678901\"\r
 
     }"
 order: 2000
