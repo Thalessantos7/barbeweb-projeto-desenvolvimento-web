@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/profissionais"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "idUsuario": 1,
+      "nomeProfissional": "Nome do profissional",
+      "especialidade": "Barbeiro"
+    }
+order: 2000

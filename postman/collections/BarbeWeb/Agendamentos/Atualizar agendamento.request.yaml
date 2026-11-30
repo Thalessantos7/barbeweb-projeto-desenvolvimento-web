@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/api/agendamentos/1"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "id_cliente": 1,
+      "id_profissional": 1,
+      "id_servico": 1,
+      "inicio": "2026-12-02T10:00:00.000Z",
+      "fim": "2026-12-02T10:50:00.000Z",
+      "status": "CONFIRMADO",
+      "valor_cobrado": 55.00
+    }
+order: 4000

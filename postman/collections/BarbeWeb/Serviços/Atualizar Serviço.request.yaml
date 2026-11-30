@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/servicos/1"
+method: PATCH
+body:
+  type: json
+  content: "{\r
+
+    \  \"preco\": 45.00,\r
+
+    \  \"duracao_minutos\": 40\r
+
+    }"
+order: 3000

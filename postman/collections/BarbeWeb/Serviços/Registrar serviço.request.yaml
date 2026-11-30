@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/servicos"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"nome\": \"Corte masculino\",\r
+
+    \  \"descricao\": \"Corte de cabelo tradicional\",\r
+
+    \  \"preco\": 35.00,\r
+
+    \  \"duracao_minutos\": 30,\r
+
+    \  \"ativo\": true\r
+
+    }"
+order: 2000
