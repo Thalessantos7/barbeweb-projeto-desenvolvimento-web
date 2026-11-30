@@ -2,44 +2,79 @@ import { getPrismaClient } from "@/lib/prisma";
 import { lerJson, validarProfissional } from "@/lib/profissionais";
 import { Prisma } from "@/generated/prisma/client";
 
-type ProfissionalRouteContext = {
+type ContextoProfissional = {
   params: Promise<{ id: string }>;
 };
 
-async function getProfessionalId(context: ProfissionalRouteContext) {
-  const { id } = await context.params;
-  const professionalId = Number(id);
+type TipoAtualizacao = "substituir" | "parcial";
 
-  return /^[1-9]\d*$/.test(id) &&
-    Number.isSafeInteger(professionalId) &&
-    professionalId > 0
-    ? professionalId
+async function obterIdProfissional(contexto: ContextoProfissional) {
+  const { id } = await contexto.params;
+  const idProfissional = Number(id);
+
+  return /^[1-9]\d*$/.test(id) && Number.isSafeInteger(idProfissional)
+    ? idProfissional
     : null;
+}
+
+function tratarErroAtualizacao(erro: unknown, tipo: TipoAtualizacao) {
+  if (erro instanceof Prisma.PrismaClientKnownRequestError) {
+    switch (erro.code) {
+      case "P2025":
+        return Response.json(
+          { erro: "Profissional não encontrado." },
+          { status: 404 },
+        );
+      case "P2002":
+        return Response.json(
+          { erro: "Já existe um profissional vinculado a esse usuário." },
+          { status: 409 },
+        );
+      case "P2003":
+        return Response.json(
+          { erro: "Usuário não encontrado." },
+          { status: 404 },
+        );
+    }
+  }
+
+  const acao =
+    tipo === "substituir" ? "atualizar" : "atualizar parcialmente";
+  console.error(`Erro ao ${acao} profissional:`, erro);
+  return Response.json(
+    { erro: `Não foi possível ${acao} o profissional.` },
+    { status: 500 },
+  );
 }
 
 export async function GET(
   _request: Request,
-  context: ProfissionalRouteContext,
+  contexto: ContextoProfissional,
 ) {
-  const idProfissional = await getProfessionalId(context);
+  const idProfissional = await obterIdProfissional(contexto);
 
   if (idProfissional === null) {
-    return Response.json({ erro: "O id do profissional é inválido." }, { status: 400 });
+    return Response.json(
+      { erro: "O id do profissional é inválido." },
+      { status: 400 },
+    );
   }
 
   try {
-    const prisma = getPrismaClient();
-    const profissional = await prisma.profissional.findUnique({
+    const profissional = await getPrismaClient().profissional.findUnique({
       where: { idProfissional },
     });
 
     if (!profissional) {
-      return Response.json({ erro: "Profissional não encontrado." }, { status: 404 });
+      return Response.json(
+        { erro: "Profissional não encontrado." },
+        { status: 404 },
+      );
     }
 
     return Response.json(profissional);
-  } catch (error) {
-    console.error("Erro ao buscar profissional:", error);
+  } catch (erro) {
+    console.error("Erro ao buscar profissional:", erro);
     return Response.json(
       { erro: "Não foi possível buscar o profissional." },
       { status: 500 },
@@ -47,149 +82,86 @@ export async function GET(
   }
 }
 
-export async function PUT(
+async function atualizarProfissional(
   request: Request,
-  context: ProfissionalRouteContext,
+  contexto: ContextoProfissional,
+  tipo: TipoAtualizacao,
 ) {
-  const idProfissional = await getProfessionalId(context);
+  const idProfissional = await obterIdProfissional(contexto);
 
   if (idProfissional === null) {
-    return Response.json({ erro: "O id do profissional é inválido." }, { status: 400 });
+    return Response.json(
+      { erro: "O id do profissional é inválido." },
+      { status: 400 },
+    );
   }
 
-  const body = await lerJson(request);
-
-  if (!body.valido) {
+  const corpo = await lerJson(request);
+  if (!corpo.valido) {
     return Response.json(
       { erro: "O corpo da requisição deve conter JSON válido." },
       { status: 400 },
     );
   }
 
-  const validacao = validarProfissional(body.dados, "substituir");
+  const validacao =
+    tipo === "substituir"
+      ? validarProfissional(corpo.dados, "substituir")
+      : validarProfissional(corpo.dados, "parcial");
 
   if (!validacao.valido) {
     return Response.json({ erro: validacao.erro }, { status: 400 });
   }
 
   try {
-    const prisma = getPrismaClient();
-    const profissional = await prisma.profissional.update({
+    const profissional = await getPrismaClient().profissional.update({
       where: { idProfissional },
       data: validacao.dados,
     });
 
     return Response.json(profissional);
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      if (error.code === "P2025") {
-        return Response.json(
-          { erro: "Profissional não encontrado." },
-          { status: 404 },
-        );
-      }
-
-      if (error.code === "P2002") {
-        return Response.json(
-          { erro: "Já existe um profissional vinculado a esse usuário." },
-          { status: 409 },
-        );
-      }
-
-      if (error.code === "P2003") {
-        return Response.json({ erro: "Usuário não encontrado." }, { status: 404 });
-      }
-    }
-
-    console.error("Erro ao atualizar profissional:", error);
-    return Response.json(
-      { erro: "Não foi possível atualizar o profissional." },
-      { status: 500 },
-    );
+  } catch (erro) {
+    return tratarErroAtualizacao(erro, tipo);
   }
+}
+
+export async function PUT(
+  request: Request,
+  contexto: ContextoProfissional,
+) {
+  return atualizarProfissional(request, contexto, "substituir");
 }
 
 export async function PATCH(
   request: Request,
-  context: ProfissionalRouteContext,
+  contexto: ContextoProfissional,
 ) {
-  const idProfissional = await getProfessionalId(context);
-
-  if (idProfissional === null) {
-    return Response.json({ erro: "O id do profissional é inválido." }, { status: 400 });
-  }
-
-  const body = await lerJson(request);
-
-  if (!body.valido) {
-    return Response.json(
-      { erro: "O corpo da requisição deve conter JSON válido." },
-      { status: 400 },
-    );
-  }
-
-  const validacao = validarProfissional(body.dados, "parcial");
-
-  if (!validacao.valido) {
-    return Response.json({ erro: validacao.erro }, { status: 400 });
-  }
-
-  try {
-    const prisma = getPrismaClient();
-    const profissional = await prisma.profissional.update({
-      where: { idProfissional },
-      data: validacao.dados,
-    });
-
-    return Response.json(profissional);
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      if (error.code === "P2025") {
-        return Response.json(
-          { erro: "Profissional não encontrado." },
-          { status: 404 },
-        );
-      }
-
-      if (error.code === "P2002") {
-        return Response.json(
-          { erro: "Já existe um profissional vinculado a esse usuário." },
-          { status: 409 },
-        );
-      }
-
-      if (error.code === "P2003") {
-        return Response.json({ erro: "Usuário não encontrado." }, { status: 404 });
-      }
-    }
-
-    console.error("Erro ao atualizar parcialmente o profissional:", error);
-    return Response.json(
-      { erro: "Não foi possível atualizar o profissional." },
-      { status: 500 },
-    );
-  }
+  return atualizarProfissional(request, contexto, "parcial");
 }
 
 export async function DELETE(
   _request: Request,
-  context: ProfissionalRouteContext,
+  contexto: ContextoProfissional,
 ) {
-  const idProfissional = await getProfessionalId(context);
+  const idProfissional = await obterIdProfissional(contexto);
 
   if (idProfissional === null) {
-    return Response.json({ erro: "O id do profissional é inválido." }, { status: 400 });
+    return Response.json(
+      { erro: "O id do profissional é inválido." },
+      { status: 400 },
+    );
   }
 
   try {
-    const prisma = getPrismaClient();
-    await prisma.profissional.delete({ where: { idProfissional } });
+    await getPrismaClient().profissional.delete({
+      where: { idProfissional },
+    });
 
     return new Response(null, { status: 204 });
-  } catch (error) {
+  } catch (erro) {
     if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2025"
+      erro instanceof Prisma.PrismaClientKnownRequestError &&
+      erro.code === "P2025"
     ) {
       return Response.json(
         { erro: "Profissional não encontrado." },
@@ -197,7 +169,7 @@ export async function DELETE(
       );
     }
 
-    console.error("Erro ao excluir profissional:", error);
+    console.error("Erro ao excluir profissional:", erro);
     return Response.json(
       { erro: "Não foi possível excluir o profissional." },
       { status: 500 },
