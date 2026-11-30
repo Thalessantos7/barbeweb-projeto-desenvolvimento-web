@@ -22,3 +22,5 @@ export function getPrismaClient() {
   globalForPrisma.prisma = prisma;
   return prisma;
 }
+
+export const prisma = getPrismaClient();

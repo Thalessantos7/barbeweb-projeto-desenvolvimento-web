@@ -1,0 +1,18 @@
+$kind: http-request
+name: New Request
+url: "{{baseUrl}}/api/usuario"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"nome\": \"Otávio Carmo\",\r
+
+    \  \"email\": \"otavio@email.com\",\r
+
+    \  \"senha_hash\": \"123456\",\r
+
+    \  \"cpf\": \"12345678900\"\r
+
+    }"
+order: 2000

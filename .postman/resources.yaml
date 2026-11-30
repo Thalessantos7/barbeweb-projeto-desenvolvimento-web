@@ -1,0 +1,21 @@
+# Use this workspace to collaborate
+workspace:
+  id: 3ecadb2f-802c-48de-87ae-98ca380a3eef
+
+dependencies:
+  mocks:
+    49a6e422-d562-4fb9-a456-6f9a14a9b7be:
+      name: 工作项附件 Open API
+      path: ../postman/.dependencies/mocks/工作项附件 Open API
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
+cloudResources:
+  collections:
+    ../postman/collections/BarbeWeb: a4503f91-b12c-4cf0-ab27-82f0e228a0f8
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+#localResources:
+#  collections:
+#    - ../tests/E2E Test Collection/
