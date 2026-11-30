@@ -39,13 +39,14 @@ model Usuario {
 }
 
 model Profissional {
-  idProfissional   Int           @id @default(autoincrement()) @map("id_profissional")
-  idUsuario        Int           @unique @map("id_usuario")
-  nomeProfissional String        @map("nome_profissional")
-  especialidade    String
-  ativo            Boolean       @default(true)
-  usuario          Usuario       @relation(fields: [idUsuario], references: [id_usuario])
-  agendamentos     Agendamento[]
+  idProfissional        Int                    @id @default(autoincrement()) @map("id_profissional")
+  idUsuario             Int                    @unique @map("id_usuario")
+  nomeProfissional      String                 @map("nome_profissional")
+  especialidade         String
+  ativo                 Boolean                @default(true)
+  usuario               Usuario                @relation(fields: [idUsuario], references: [id_usuario])
+  agendamentos          Agendamento[]
+  horariosFuncionamento HorarioFuncionamento[]
 
   @@map("profissional")
 }
@@ -79,4 +80,17 @@ model Agendamento {
   servico      Servico      @relation(fields: [id_servico], references: [id_servico], onDelete: Restrict, onUpdate: Cascade)
 
   @@map("agendamento")
+}
+
+model HorarioFuncionamento {
+  id_horario      Int          @id @default(autoincrement())
+  id_profissional Int
+  dia_semana      Int          // Ex: 0 (Domingo) a 6 (Sábado)
+  hora_inicio     String       @db.VarChar(5) // Formato "HH:MM", ex: "08:00"
+  hora_fim        String       @db.VarChar(5) // Formato "HH:MM", ex: "18:00"
+  ativo           Boolean      @default(true)
+
+  profissional    Profissional @relation(fields: [id_profissional], references: [idProfissional], onDelete: Cascade, onUpdate: Cascade)
+
+  @@map("horario_funcionamento")
 }
