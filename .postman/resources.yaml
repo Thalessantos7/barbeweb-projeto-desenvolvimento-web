@@ -12,7 +12,7 @@ dependencies:
 
 cloudResources:
   collections:
-    ../postman/collections/BarbeWeb: a4503f91-b12c-4cf0-ab27-82f0e228a0f8
+    ../postman/collections/BarbeWeb: d7c23218-4317-423e-b12f-9141dfaa6b55
 
 # All resources in the `postman/` folder are automatically registered in Local View.
 # Point to additional files outside the `postman/` folder to register them individually. Example:
